@@ -193,7 +193,8 @@
     <div class="hero-subtitle">Official</div>
 
     <div class="cards">
-      <a class="link-card" id="dc-link" href="https://discord.gg" target="_blank" rel="noopener">
+      <!-- DISCORD CARD -->
+      <a class="link-card" href="https://discord.gg" target="_blank" rel="noopener">
         <div class="card-left">
           <div class="icon-box icon-dc">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -202,16 +203,17 @@
           </div>
           <div>
             <div class="card-title">Discord</div>
-            <div class="card-url" id="dc-text">discord.gg/yourinvite</div>
+            <div class="card-url">discord.gg/yourinvite</div>
           </div>
         </div>
         <div class="card-right">
           <span class="arrow">↗</span>
-          <span class="status" id="dc-badge"><span class="dot"></span> <span id="dc-stat">UP</span></span>
+          <span class="status"><span class="dot"></span> UP</span>
         </div>
       </a>
 
-      <a class="link-card" id="tg-link" href="https://t.me" target="_blank" rel="noopener">
+      <!-- TELEGRAM CARD -->
+      <a class="link-card" href="https://t.me" target="_blank" rel="noopener">
         <div class="card-left">
           <div class="icon-box icon-tg">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
@@ -220,33 +222,16 @@
           </div>
           <div>
             <div class="card-title">Telegram</div>
-            <div class="card-url" id="tg-text">t.me/yourchannel</div>
+            <div class="card-url">t.me/yourchannel</div>
           </div>
         </div>
         <div class="card-right">
           <span class="arrow">↗</span>
-          <span class="status" id="tg-badge"><span class="dot"></span> <span id="tg-stat">UP</span></span>
+          <span class="status"><span class="dot"></span> UP</span>
         </div>
       </a>
     </div>
   </main>
 
-  <script>
-    const s = JSON.parse(localStorage.getItem("lc_settings") || "{}");
-    if (s.dcUrl) {
-      document.getElementById("dc-link").href = s.dcUrl.startsWith("http") ? s.dcUrl : "https://" + s.dcUrl;
-      document.getElementById("dc-text").textContent = s.dcUrl.replace(/^https?:\/\//, "");
-    }
-    if (s.tgUrl) {
-      document.getElementById("tg-link").href = s.tgUrl.startsWith("http") ? s.tgUrl : "https://" + s.tgUrl;
-      document.getElementById("tg-text").textContent = s.tgUrl.replace(/^https?:\/\//, "");
-    }
-    if (s.dcDown) {
-      document.getElementById("dc-badge").classList.add("down");
-      document.getElementById("dc-stat").textContent = "DOWN";
-    }
-Use code with caution.
-if (s.tgDown) {
-document.getElementById("tg-badge").classList.add("down");
-document.getElementById("tg-stat").textContent = "DOWN";
-}
+</body>
+</html>
