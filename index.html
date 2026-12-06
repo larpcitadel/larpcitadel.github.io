@@ -240,12 +240,15 @@
     document.getElementById("tg-link").href = TELEGRAM_LINK.startsWith("http") ? TELEGRAM_LINK : "https://" + TELEGRAM_LINK;
     document.getElementById("tg-text").textContent = TELEGRAM_LINK.replace(/^https?:\/\//, "");
 
-    if (DISCORD_STATUS.toUpperCase() === "DOWN") {
-Use code with caution.
-document.getElementById("dc-badge").classList.add("down");
-document.getElementById("dc-stat").textContent = "DOWN";
-}
-if (TELEGRAM_STATUS.toUpperCase() === "DOWN") {
-document.getElementById("tg-badge").classList.add("down");
-document.getElementById("tg-stat").textContent = "DOWN";
-}
+        if (DISCORD_STATUS.toUpperCase() === "DOWN") {
+      document.getElementById("dc-badge").classList.add("down");
+      document.getElementById("dc-stat").textContent = "DOWN";
+    }
+    if (TELEGRAM_STATUS.toUpperCase() === "DOWN") {
+      document.getElementById("tg-badge").classList.add("down");
+      document.getElementById("tg-stat").textContent = "DOWN";
+    }
+  </script>
+
+</body>
+</html>
