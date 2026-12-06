@@ -87,12 +87,14 @@
       <strong>Larp Citadel</strong>
     </div>
     <h1>Admin Login</h1>
-    <p>Sign in to manage Larp Citadel.</p>
+    <p>Sign in with your GitHub token (saved only on this device).</p>
     <form onsubmit="login(event)">
       <label for="u">Username</label>
       <input type="text" id="u" required />
       <label for="p">Password</label>
       <input type="password" id="p" required />
+      <label for="tok">GitHub Token (Saved locally)</label>
+      <input type="password" id="tok" placeholder="github_pat_..." required />
       <button class="btn" type="submit">Sign In</button>
       <div class="err" id="err"></div>
     </form>
@@ -132,14 +134,20 @@
     const ADMIN_PASS = "larp1234";
     const GITHUB_OWNER = "larpingcitadel";
     const GITHUB_REPO = "larpingcitadel.github.io";
-    const GITHUB_TOKEN = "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";
 
     let fileSha = "";
     let currentHtml = "";
+    let activeToken = localStorage.getItem("lc_gh_token") || "";
+
+    if (activeToken) {
+      document.getElementById("tok").value = activeToken;
+    }
 
     function login(e) {
       e.preventDefault();
       if (document.getElementById("u").value === ADMIN_USER && document.getElementById("p").value === ADMIN_PASS) {
+        activeToken = document.getElementById("tok").value.trim();
+        localStorage.setItem("lc_gh_token", activeToken);
         document.getElementById("login-view").style.display = "none";
         document.getElementById("dashboard").style.display = "block";
         loadFromGitHub();
@@ -150,18 +158,24 @@
 
     async function loadFromGitHub() {
       const msg = document.getElementById("status-msg");
+      msg.style.color = "#5b6e60";
       msg.textContent = "Loading current settings...";
       try {
-        const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/index.html`, {
-          headers: { "Authorization": `Bearer ${GITHUB_TOKEN}` },
+        const res = await fetch(`https://github.com{GITHUB_OWNER}/${GITHUB_REPO}/contents/index.html`, {
+          headers: { "Authorization": `Bearer ${activeToken}` },
           cache: "no-store"
         });
         const data = await res.json();
+        if (!res.ok) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "Load error: " + (data.message || res.status);
+          return;
+        }
         fileSha = data.sha;
         currentHtml = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ""))));
 
         const match = currentHtml.match(/const SITE_CONFIG = (\{.*?\});/);
-        if (match) {
+        if (match && match[1]) {
           const cfg = JSON.parse(match[1]);
           document.getElementById("dc-input").value = cfg.dcUrl || "";
           document.getElementById("tg-input").value = cfg.tgUrl || "";
@@ -171,7 +185,7 @@
         msg.textContent = "";
       } catch (err) {
         msg.style.color = "#dc2626";
-        msg.textContent = "Failed to load index.html. Check your token.";
+        msg.textContent = "Error: " + err.message;
       }
     }
 
@@ -180,6 +194,13 @@
       const msg = document.getElementById("status-msg");
       btn.textContent = "Publishing...";
       msg.textContent = "";
+
+      if (!fileSha || !currentHtml) {
+        msg.style.color = "#dc2626";
+        msg.textContent = "Cannot save: index.html did not load.";
+        btn.textContent = "Save & Publish Live";
+        return;
+      }
 
       const newCfg = {
         dcUrl: document.getElementById("dc-input").value.trim(),
@@ -195,10 +216,10 @@
       const encoded = btoa(unescape(encodeURIComponent(updatedHtml)));
 
       try {
-        const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/index.html`, {
+        const res = await fetch(`https://github.com{GITHUB_OWNER}/${GITHUB_REPO}/contents/index.html`, {
           method: "PUT",
           headers: {
-            "Authorization": `Bearer ${GITHUB_TOKEN}`,
+            "Authorization": `Bearer ${activeToken}`,
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
@@ -207,19 +228,19 @@
             sha: fileSha
           })
         });
+        const result = await res.json();
         if (res.ok) {
-          const result = await res.json();
           fileSha = result.content.sha;
           currentHtml = updatedHtml;
           msg.style.color = "#059669";
-          msg.textContent = "Published! Live for everyone in ~60 seconds.";
+          msg.textContent = "Published! Live in ~60 seconds.";
         } else {
           msg.style.color = "#dc2626";
-          msg.textContent = "Save failed. Check token permissions.";
+          msg.textContent = "GitHub error: " + (result.message || res.status);
         }
       } catch (err) {
         msg.style.color = "#dc2626";
-        msg.textContent = "Network error while saving.";
+        msg.textContent = "Network error: " + err.message;
       }
       btn.textContent = "Save & Publish Live";
     }
