@@ -144,7 +144,6 @@
     <div class="ring r2"></div>
     <div class="ring r3"></div>
 
-    <!-- Track 1: BTC & SOL -->
     <div class="track t1">
       <div class="coin c-btc">
         <svg width="26" height="26" viewBox="0 0 32 32">
@@ -160,7 +159,6 @@
       </div>
     </div>
 
-    <!-- Track 2: DOGE & LTC -->
     <div class="track t2">
       <div class="coin c-doge">
         <svg width="26" height="26" viewBox="0 0 32 32">
@@ -176,7 +174,6 @@
       </div>
     </div>
 
-    <!-- Track 3: ETH -->
     <div class="track t3">
       <div class="coin c-eth">
         <svg width="26" height="26" viewBox="0 0 32 32">
@@ -193,8 +190,7 @@
     <div class="hero-subtitle">Official</div>
 
     <div class="cards">
-      <!-- DISCORD CARD -->
-      <a class="link-card" href="https://discord.gg" target="_blank" rel="noopener">
+      <a class="link-card" id="dc-link" href="https://discord.gg" target="_blank" rel="noopener">
         <div class="card-left">
           <div class="icon-box icon-dc">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -203,17 +199,16 @@
           </div>
           <div>
             <div class="card-title">Discord</div>
-            <div class="card-url">discord.gg/yourinvite</div>
+            <div class="card-url" id="dc-text">discord.gg/yourinvite</div>
           </div>
         </div>
         <div class="card-right">
           <span class="arrow">↗</span>
-          <span class="status"><span class="dot"></span> UP</span>
+          <span class="status" id="dc-badge"><span class="dot"></span> <span id="dc-stat">UP</span></span>
         </div>
       </a>
 
-      <!-- TELEGRAM CARD -->
-      <a class="link-card" href="https://t.me" target="_blank" rel="noopener">
+      <a class="link-card" id="tg-link" href="https://t.me" target="_blank" rel="noopener">
         <div class="card-left">
           <div class="icon-box icon-tg">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
@@ -222,16 +217,33 @@
           </div>
           <div>
             <div class="card-title">Telegram</div>
-            <div class="card-url">t.me/yourchannel</div>
+            <div class="card-url" id="tg-text">t.me/yourchannel</div>
           </div>
         </div>
         <div class="card-right">
           <span class="arrow">↗</span>
-          <span class="status"><span class="dot"></span> UP</span>
+          <span class="status" id="tg-badge"><span class="dot"></span> <span id="tg-stat">UP</span></span>
         </div>
       </a>
     </div>
   </main>
 
-</body>
-</html>
+  <script>
+    /* CONFIG START */
+    const SITE_CONFIG = {"dcUrl":"discord.gg/yourinvite","tgUrl":"t.me/yourchannel","dcDown":false,"tgDown":false};
+    /* CONFIG END */
+
+    document.getElementById("dc-link").href = SITE_CONFIG.dcUrl.startsWith("http") ? SITE_CONFIG.dcUrl : "https://" + SITE_CONFIG.dcUrl;
+    document.getElementById("dc-text").textContent = SITE_CONFIG.dcUrl.replace(/^https?:\/\//, "");
+    document.getElementById("tg-link").href = SITE_CONFIG.tgUrl.startsWith("http") ? SITE_CONFIG.tgUrl : "https://" + SITE_CONFIG.tgUrl;
+    document.getElementById("tg-text").textContent = SITE_CONFIG.tgUrl.replace(/^https?:\/\//, "");
+
+    if (SITE_CONFIG.dcDown) {
+      document.getElementById("dc-badge").classList.add("down");
+Use code with caution.
+document.getElementById("dc-stat").textContent = "DOWN";
+}
+if (SITE_CONFIG.tgDown) {
+document.getElementById("tg-badge").classList.add("down");
+document.getElementById("tg-stat").textContent = "DOWN";
+}
