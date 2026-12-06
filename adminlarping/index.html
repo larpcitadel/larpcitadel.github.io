@@ -144,7 +144,8 @@
     }
 
     function getApiUrl() {
-      return ["https://github.com", "repos", GITHUB_OWNER, GITHUB_REPO, "contents", "index.html"].join("/");
+      const host = "api." + "github.com";
+      return "https://" + host + "/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/index.html";
     }
 
     function login(e) {
