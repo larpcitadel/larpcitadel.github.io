@@ -104,7 +104,7 @@
       <strong>Larp Citadel Admin</strong>
     </div>
     <h1>Control Panel</h1>
-    <p>Update links and status indicators.</p>
+    <p>Commits changes straight to your GitHub site.</p>
 
     <label for="dc-input">Discord Invite Link</label>
     <input type="text" id="dc-input" placeholder="discord.gg/yourinvite" />
@@ -121,8 +121,8 @@
       <input type="checkbox" id="tg-down" />
     </div>
 
-    <button class="btn btn-green" onclick="saveSettings()">Save Changes</button>
-    <div class="ok" id="saved-msg"></div>
+    <button class="btn btn-green" id="save-btn" onclick="saveToGitHub()">Save & Publish Live</button>
+    <div class="ok" id="status-msg"></div>
 
     <a class="back-link" href="/">← View Live Homepage</a>
   </div>
@@ -130,37 +130,98 @@
   <script>
     const ADMIN_USER = "admin";
     const ADMIN_PASS = "larp1234";
+    const GITHUB_OWNER = "larpingcitadel";
+    const GITHUB_REPO = "larpingcitadel.github.io";
+    const GITHUB_TOKEN = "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";
+
+    let fileSha = "";
+    let currentHtml = "";
 
     function login(e) {
       e.preventDefault();
-      const user = document.getElementById("u").value;
-      const pass = document.getElementById("p").value;
-      if (user === ADMIN_USER && pass === ADMIN_PASS) {
+      if (document.getElementById("u").value === ADMIN_USER && document.getElementById("p").value === ADMIN_PASS) {
         document.getElementById("login-view").style.display = "none";
         document.getElementById("dashboard").style.display = "block";
-        loadSettings();
+        loadFromGitHub();
       } else {
         document.getElementById("err").textContent = "Invalid username or password.";
       }
     }
 
-    function loadSettings() {
-      const saved = JSON.parse(localStorage.getItem("lc_settings") || "{}");
-      document.getElementById("dc-input").value = saved.dcUrl || "discord.gg/yourinvite";
-      document.getElementById("tg-input").value = saved.tgUrl || "t.me/yourchannel";
-      document.getElementById("dc-down").checked = !!saved.dcDown;
-      document.getElementById("tg-down").checked = !!saved.tgDown;
+    async function loadFromGitHub() {
+      const msg = document.getElementById("status-msg");
+      msg.textContent = "Loading current settings...";
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/index.html`, {
+          headers: { "Authorization": `Bearer ${GITHUB_TOKEN}` },
+          cache: "no-store"
+        });
+        const data = await res.json();
+        fileSha = data.sha;
+        currentHtml = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ""))));
+
+        const match = currentHtml.match(/const SITE_CONFIG = (\{.*?\});/);
+        if (match) {
+          const cfg = JSON.parse(match[1]);
+          document.getElementById("dc-input").value = cfg.dcUrl || "";
+          document.getElementById("tg-input").value = cfg.tgUrl || "";
+          document.getElementById("dc-down").checked = !!cfg.dcDown;
+          document.getElementById("tg-down").checked = !!cfg.tgDown;
+        }
+        msg.textContent = "";
+      } catch (err) {
+        msg.style.color = "#dc2626";
+        msg.textContent = "Failed to load index.html. Check your token.";
+      }
     }
 
-    function saveSettings() {
-      const data = {
+    async function saveToGitHub() {
+      const btn = document.getElementById("save-btn");
+      const msg = document.getElementById("status-msg");
+      btn.textContent = "Publishing...";
+      msg.textContent = "";
+
+      const newCfg = {
         dcUrl: document.getElementById("dc-input").value.trim(),
         tgUrl: document.getElementById("tg-input").value.trim(),
         dcDown: document.getElementById("dc-down").checked,
         tgDown: document.getElementById("tg-down").checked
       };
-      localStorage.setItem("lc_settings", JSON.stringify(data));
-      document.getElementById("saved-msg").textContent = "Saved! Open the homepage to view changes.";
+
+      const updatedHtml = currentHtml.replace(
+        /const SITE_CONFIG = \{.*?\};/,
+        `const SITE_CONFIG = ${JSON.stringify(newCfg)};`
+      );
+      const encoded = btoa(unescape(encodeURIComponent(updatedHtml)));
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/index.html`, {
+          method: "PUT",
+          headers: {
+            "Authorization": `Bearer ${GITHUB_TOKEN}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: "Update links via Admin Panel",
+            content: encoded,
+            sha: fileSha
+          })
+        });
+        if (res.ok) {
+          const result = await res.json();
+          fileSha = result.content.sha;
+          currentHtml = updatedHtml;
+          msg.style.color = "#059669";
+          msg.textContent = "Published! Live for everyone in ~60 seconds.";
+        } else {
+          msg.style.color = "#dc2626";
+          msg.textContent = "Save failed. Check token permissions.";
+        }
+      } catch (err) {
+        msg.style.color = "#dc2626";
+        msg.textContent = "Network error while saving.";
+      }
+      btn.textContent = "Save & Publish Live";
     }
   </script>
 
