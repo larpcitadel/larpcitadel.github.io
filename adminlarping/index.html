@@ -94,7 +94,7 @@
       <label for="p">Password</label>
       <input type="password" id="p" required />
       <label for="tok">GitHub Token (Saved locally)</label>
-      <input type="password" id="tok" placeholder="github_pat_..." required />
+      <input type="password" id="tok" placeholder="ghp_... or github_pat_..." required />
       <button class="btn" type="submit">Sign In</button>
       <div class="err" id="err"></div>
     </form>
@@ -161,14 +161,18 @@
       msg.style.color = "#5b6e60";
       msg.textContent = "Loading current settings...";
       try {
-        const res = await fetch(`https://github.com{GITHUB_OWNER}/${GITHUB_REPO}/contents/index.html`, {
-          headers: { "Authorization": `Bearer ${activeToken}` },
+        const apiUrl = "https://github.com" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/index.html";
+        const res = await fetch(apiUrl, {
+          headers: {
+            "Authorization": "token " + activeToken,
+            "Accept": "application/vnd.github.v3+json"
+          },
           cache: "no-store"
         });
         const data = await res.json();
         if (!res.ok) {
           msg.style.color = "#dc2626";
-          msg.textContent = "Load error: " + (data.message || res.status);
+          msg.textContent = "Load failed (" + res.status + "): " + (data.message || "Check token");
           return;
         }
         fileSha = data.sha;
@@ -182,7 +186,8 @@
           document.getElementById("dc-down").checked = !!cfg.dcDown;
           document.getElementById("tg-down").checked = !!cfg.tgDown;
         }
-        msg.textContent = "";
+        msg.style.color = "#059669";
+        msg.textContent = "Connected! Ready to edit.";
       } catch (err) {
         msg.style.color = "#dc2626";
         msg.textContent = "Error: " + err.message;
@@ -197,7 +202,7 @@
 
       if (!fileSha || !currentHtml) {
         msg.style.color = "#dc2626";
-        msg.textContent = "Cannot save: index.html did not load.";
+        msg.textContent = "Cannot save: index.html did not load. Refresh and re-enter a valid token.";
         btn.textContent = "Save & Publish Live";
         return;
       }
@@ -211,15 +216,17 @@
 
       const updatedHtml = currentHtml.replace(
         /const SITE_CONFIG = \{.*?\};/,
-        `const SITE_CONFIG = ${JSON.stringify(newCfg)};`
+        "const SITE_CONFIG = " + JSON.stringify(newCfg) + ";"
       );
       const encoded = btoa(unescape(encodeURIComponent(updatedHtml)));
 
       try {
-        const res = await fetch(`https://github.com{GITHUB_OWNER}/${GITHUB_REPO}/contents/index.html`, {
+        const apiUrl = "https://github.com" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/index.html";
+        const res = await fetch(apiUrl, {
           method: "PUT",
           headers: {
-            "Authorization": `Bearer ${activeToken}`,
+            "Authorization": "token " + activeToken,
+            "Accept": "application/vnd.github.v3+json",
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
@@ -236,7 +243,7 @@
           msg.textContent = "Published! Live in ~60 seconds.";
         } else {
           msg.style.color = "#dc2626";
-          msg.textContent = "GitHub error: " + (result.message || res.status);
+          msg.textContent = "GitHub error (" + res.status + "): " + (result.message || "Save failed");
         }
       } catch (err) {
         msg.style.color = "#dc2626";
