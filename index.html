@@ -38,7 +38,7 @@
     }
     .logo-text { font-weight: 700; font-size: 1.15rem; color: #16301b; }
 
-    /* Responsive Orbit Rings & Crypto Logos */
+    /* Orbit Rings & Crypto Logos */
     .orbit-bg {
       position: fixed;
       top: 50%;
@@ -229,21 +229,23 @@
   </main>
 
   <script>
-    /* CONFIG START */
-    const SITE_CONFIG = {"dcUrl":"discord.gg/yourinvite","tgUrl":"t.me/yourchannel","dcDown":false,"tgDown":false};
-    /* CONFIG END */
+    const DISCORD_LINK   = "discord.gg/yourinvite";
+    const DISCORD_STATUS = "DOWN";   // Change to "DOWN" for red badge
 
-    document.getElementById("dc-link").href = SITE_CONFIG.dcUrl.startsWith("http") ? SITE_CONFIG.dcUrl : "https://" + SITE_CONFIG.dcUrl;
-    document.getElementById("dc-text").textContent = SITE_CONFIG.dcUrl.replace(/^https?:\/\//, "");
-    document.getElementById("tg-link").href = SITE_CONFIG.tgUrl.startsWith("http") ? SITE_CONFIG.tgUrl : "https://" + SITE_CONFIG.tgUrl;
-    document.getElementById("tg-text").textContent = SITE_CONFIG.tgUrl.replace(/^https?:\/\//, "");
+    const TELEGRAM_LINK   = "t.me/larpcitadel";
+    const TELEGRAM_STATUS = "UP";  // Change to "DOWN" for red badge
 
-    if (SITE_CONFIG.dcDown) {
-      document.getElementById("dc-badge").classList.add("down");
+    document.getElementById("dc-link").href = DISCORD_LINK.startsWith("http") ? DISCORD_LINK : "https://" + DISCORD_LINK;
+    document.getElementById("dc-text").textContent = DISCORD_LINK.replace(/^https?:\/\//, "");
+    document.getElementById("tg-link").href = TELEGRAM_LINK.startsWith("http") ? TELEGRAM_LINK : "https://" + TELEGRAM_LINK;
+    document.getElementById("tg-text").textContent = TELEGRAM_LINK.replace(/^https?:\/\//, "");
+
+    if (DISCORD_STATUS.toUpperCase() === "DOWN") {
 Use code with caution.
+document.getElementById("dc-badge").classList.add("down");
 document.getElementById("dc-stat").textContent = "DOWN";
 }
-if (SITE_CONFIG.tgDown) {
+if (TELEGRAM_STATUS.toUpperCase() === "DOWN") {
 document.getElementById("tg-badge").classList.add("down");
 document.getElementById("tg-stat").textContent = "DOWN";
 }
