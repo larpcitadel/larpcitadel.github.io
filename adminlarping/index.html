@@ -143,6 +143,10 @@
       document.getElementById("tok").value = activeToken;
     }
 
+    function getApiUrl() {
+      return ["https://github.com", "repos", GITHUB_OWNER, GITHUB_REPO, "contents", "index.html"].join("/");
+    }
+
     function login(e) {
       e.preventDefault();
       if (document.getElementById("u").value === ADMIN_USER && document.getElementById("p").value === ADMIN_PASS) {
@@ -161,8 +165,7 @@
       msg.style.color = "#5b6e60";
       msg.textContent = "Loading current settings...";
       try {
-        const apiUrl = "https://github.com" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/index.html";
-        const res = await fetch(apiUrl, {
+        const res = await fetch(getApiUrl(), {
           headers: {
             "Authorization": "token " + activeToken,
             "Accept": "application/vnd.github.v3+json"
@@ -221,8 +224,7 @@
       const encoded = btoa(unescape(encodeURIComponent(updatedHtml)));
 
       try {
-        const apiUrl = "https://github.com" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/index.html";
-        const res = await fetch(apiUrl, {
+        const res = await fetch(getApiUrl(), {
           method: "PUT",
           headers: {
             "Authorization": "token " + activeToken,
